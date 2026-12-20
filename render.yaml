@@ -1,0 +1,19 @@
+# DOCUFUSION backend on Render (free tier).
+# DOCUFUSION_API is sync:false — Render prompts for its value at deploy time
+# and stores it as a secret env var. Never commit the key.
+services:
+  - type: web
+    name: docufusion-api
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DOCUFUSION_API
+        sync: false
+      - key: DOCUFUSION_MODEL
+        value: gemini-2.5-flash
+      - key: DOCUFUSION_CORS
+        value: https://etienne0101-lab.github.io
