@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOCUFUSION — Universal Document Intelligence &amp; Editing</title>
+<meta name="description" content="Edit PDFs, write documents, convert formats, OCR scans and use AI document intelligence in one workspace.">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">◈</span> DOCU<b>FUSION</b> <small>v1.0.0</small></div>
+  <nav id="tabs">
+    <button data-tab="pdf" class="active">PDF Studio</button>
+    <button data-tab="writer">Writer</button>
+    <button data-tab="convert">Convert</button>
+    <button data-tab="ocr">OCR</button>
+    <button data-tab="ai">AI Assistant</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div id="backend-status" class="pill" title="Backend / AI status">backend: checking…</div>
+</header>
+
+<main>
+<!-- ================= PDF STUDIO ================= -->
+<section id="tab-pdf" class="tab active">
+  <div class="toolbar">
+    <label class="btn">Open PDF<input type="file" id="pdf-file" accept="application/pdf" hidden></label>
+    <label class="btn">Merge PDF…<input type="file" id="pdf-merge-file" accept="application/pdf" hidden></label>
+    <button id="pdf-download" disabled>⬇ Export PDF</button>
+    <span class="sep"></span>
+    <button data-pageop="duplicate">Duplicate page</button>
+    <button data-pageop="delete">Delete page</button>
+    <button data-pageop="rotate">Rotate 90°</button>
+    <button data-pageop="blank">Insert blank</button>
+    <button id="pdf-extract">Extract page</button>
+    <button id="pdf-split">Split all (backend)</button>
+    <span class="sep"></span>
+    <button id="tool-text">Add text</button>
+    <button id="tool-highlight">Highlight</button>
+    <button id="tool-draw">Draw</button>
+    <button id="tool-sign">Sign</button>
+    <button id="pdf-watermark">Watermark</button>
+    <button id="pdf-numbers">Page numbers</button>
+    <button id="pdf-encrypt">Password-protect (backend)</button>
+  </div>
+  <div class="toolbar sub">
+    <input id="find-text" placeholder="Find text in PDF">
+    <input id="replace-text" placeholder="Replace with">
+    <button id="pdf-replace">Replace all (genuine removal, backend)</button>
+    <button id="pdf-redact">Redact term permanently (backend)</button>
+    <input id="pdf-search" placeholder="Search &amp; count">
+    <button id="pdf-search-btn">Search</button>
+    <span id="pdf-info" class="muted">No PDF open. Page ops, annotation, signing and export work fully in-browser; text replacement/redaction/encryption use the backend so underlying content is truly removed.</span>
+  </div>
+  <div class="pdf-layout">
+    <aside id="thumbs"></aside>
+    <div id="page-wrap">
+      <div id="page-stage">
+        <canvas id="page-canvas"></canvas>
+        <canvas id="overlay-canvas"></canvas>
+      </div>
+      <div class="pager">
+        <button id="prev-page">‹ Prev</button><span id="page-label">–</span><button id="next-page">Next ›</button>
+        <label>Zoom <input type="range" id="zoom" min="60" max="220" value="120"></label>
+      </div>
+      <details><summary>Text on this page (click a line to queue a replacement)</summary><ul id="page-text"></ul></details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WRITER ================= -->
+<section id="tab-writer" class="tab">
+  <div class="toolbar">
+    <select id="w-style"><option value="p">Paragraph</option><option value="h1">Heading 1</option>
+      <option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
+    <button data-cmd="bold"><b>B</b></button><button data-cmd="italic"><i>I</i></button>
+    <button data-cmd="underline"><u>U</u></button><button data-cmd="strikeThrough"><s>S</s></button>
+    <button data-cmd="insertUnorderedList">• List</button><button data-cmd="insertOrderedList">1. List</button>
+    <button data-cmd="justifyLeft">Left</button><button data-cmd="justifyCenter">Center</button><button data-cmd="justifyRight">Right</button>
+    <input type="color" id="w-color" title="Text colour">
+    <button id="w-link">Link</button><button id="w-table">Table</button>
+    <label class="btn">Image<input type="file" id="w-image" accept="image/*" hidden></label>
+    <button id="w-pagebreak">Page break</button><button id="w-toc">Insert TOC</button>
+  </div>
+  <div class="toolbar sub">
+    <label class="btn">Open DOCX/TXT/MD/HTML<input type="file" id="w-open" accept=".docx,.txt,.md,.html,.htm" hidden></label>
+    <input id="w-find" placeholder="Find"><input id="w-replace" placeholder="Replace">
+    <button id="w-find-replace">Replace all</button>
+    <button id="w-snapshot">Save version snapshot</button>
+    <select id="w-versions"><option value="">Versions…</option></select>
+    <span class="sep"></span>
+    <button data-export="html">Export HTML</button><button data-export="txt">TXT</button>
+    <button data-export="md">Markdown</button><button data-export="docx">DOCX (backend)</button>
+    <button data-export="pdf">PDF (backend)</button><button onclick="window.print()">Print / PDF</button>
+    <span id="w-stats" class="muted"></span>
+  </div>
+  <div id="editor" contenteditable="true" spellcheck="true">
+    <h1>Untitled document</h1><p>Start writing. Your draft autosaves in this browser; export any time.</p>
+  </div>
+</section>
+
+<!-- ================= CONVERT ================= -->
+<section id="tab-convert" class="tab">
+  <h2>Convert documents</h2>
+  <p class="muted">PDF · DOCX · XLSX · PPTX · CSV · HTML · Markdown · TXT · images natively on the backend;
+     DOC/XLS/PPT/ODT/ODS/ODP/RTF via headless LibreOffice when the server has it. Conversion is not
+     promised lossless for complex layouts — always visually verify the result.</p>
+  <div class="card">
+    <label class="btn big">Choose file<input type="file" id="conv-file" hidden></label>
+    <span id="conv-name" class="muted">no file</span>
+    <label>Convert to
+      <select id="conv-target"><option>pdf</option><option>docx</option><option>html</option><option>txt</option>
+      <option>png</option><option>jpg</option><option>webp</option><option>xlsx</option><option>csv</option><option>odt</option></select>
+    </label>
+    <button id="conv-go" class="primary">Convert &amp; download</button>
+    <p id="conv-msg" class="muted"></p>
+  </div>
+</section>
+
+<!-- ================= OCR ================= -->
+<section id="tab-ocr" class="tab">
+  <h2>OCR — scanned pages to searchable text</h2>
+  <p class="muted">Runs Tesseract locally on the backend (no document leaves your server). Confidence is reported so you can correct low-confidence words.</p>
+  <div class="card">
+    <label class="btn big">Choose image or PDF<input type="file" id="ocr-file" accept="image/*,application/pdf" hidden></label>
+    <span id="ocr-name" class="muted">no file</span>
+    <label>Language <select id="ocr-lang"><option value="eng">English</option><option value="spa">Spanish</option>
+      <option value="fra">French</option><option value="deu">German</option><option value="eng+spa">English+Spanish</option></select></label>
+    <button id="ocr-go" class="primary">Run OCR</button>
+    <button id="ocr-pdf">Make searchable PDF</button>
+    <p id="ocr-meta" class="muted"></p>
+    <textarea id="ocr-out" rows="14" placeholder="Recognised text appears here — edit corrections, then send to Writer."></textarea>
+    <button id="ocr-to-writer">Send to Writer</button>
+  </div>
+</section>
+
+<!-- ================= AI ================= -->
+<section id="tab-ai" class="tab">
+  <h2>AI document intelligence</h2>
+  <p class="muted">Powered by Gemini through the backend. The <code>DOCUFUSION_API</code> key lives only in the
+     server environment / GitHub repo secret — it is never in this page. Without a backend key, summarize and
+     outline fall back to a local extractive engine.</p>
+  <div class="card">
+    <label>Action <select id="ai-action">
+      <option value="summarize">Summarize</option><option value="executive_summary">Executive summary</option>
+      <option value="explain">Explain simply</option><option value="rewrite">Rewrite for clarity</option>
+      <option value="grammar">Fix grammar</option><option value="tone">Professional tone</option>
+      <option value="translate">Translate</option><option value="extract">Extract key information</option>
+      <option value="inconsistencies">Find inconsistencies / gaps</option><option value="outline">Generate outline</option>
+      <option value="table">Generate table</option><option value="qa">Answer a question</option>
+      <option value="draft">Draft a section</option></select></label>
+    <input id="ai-instruction" placeholder="Instruction / question / language (optional)">
+    <div class="row">
+      <button id="ai-from-writer">Use Writer text</button>
+      <button id="ai-from-pdf">Use open PDF text</button>
+      <button id="ai-run" class="primary">Run</button>
+      <button id="ai-to-writer">Insert result in Writer</button>
+    </div>
+    <textarea id="ai-input" rows="8" placeholder="Document text…"></textarea>
+    <p id="ai-meta" class="muted"></p>
+    <textarea id="ai-out" rows="10" placeholder="Result…"></textarea>
+  </div>
+  <div class="card">
+    <h3>Natural-language PDF commands</h3>
+    <p class="muted">Examples: “Replace every occurrence of 'Company A' with 'Company B'” · “Remove the third page” ·
+       “Change the title to Project Proposal” · “Add watermark DRAFT”. The plan is applied to the open PDF and the edited file downloads.</p>
+    <div class="row"><input id="ai-command" placeholder="Command for the open PDF…" style="flex:1">
+    <button id="ai-command-run" class="primary">Apply command</button></div>
+    <p id="ai-command-msg" class="muted"></p>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="tab-settings" class="tab">
+  <h2>Settings &amp; honest feature matrix</h2>
+  <div class="card">
+    <label>Backend URL <input id="backend-url" size="42" placeholder="http://localhost:8000"></label>
+    <button id="backend-save">Save &amp; test</button>
+    <p id="backend-detail" class="muted"></p>
+    <p class="muted">The static site (GitHub Pages) does PDF page/annotation/signature work and the full Writer
+       in your browser. The backend adds genuine text replacement &amp; redaction, encryption, conversion,
+       OCR and Gemini AI. Deploy it with the included Dockerfile and set <code>DOCUFUSION_API</code> in the
+       host's secret store — see <code>docs/DEPLOYMENT.md</code> in the repo.</p>
+  </div>
+  <div class="card" id="matrix"></div>
+</section>
+</main>
+
+<div id="sign-modal" class="modal" hidden>
+  <div class="modal-box">
+    <h3>Draw your signature</h3>
+    <canvas id="sign-canvas" width="520" height="180"></canvas>
+    <div class="row"><button id="sign-clear">Clear</button><button id="sign-cancel">Cancel</button>
+    <button id="sign-apply" class="primary">Place on page (click position next)</button></div>
+    <p class="muted">Visual signature stamp. Cryptographic PKCS#7 signing/certification is on the roadmap — not claimed in v1.</p>
+  </div>
+</div>
+
+<footer>DOCUFUSION v1.0.0 · Your documents stay in your browser unless you send them to your own backend. · <span id="foot-note"></span></footer>
+<script src="app.js"></script>
+</body>
+</html>

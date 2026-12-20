@@ -1,0 +1,8 @@
+services:
+  docufusion:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      # Pass through from your shell / host secret store; never hard-code here.
+      DOCUFUSION_API: ${DOCUFUSION_API:-}
+      DOCUFUSION_MODEL: ${DOCUFUSION_MODEL:-gemini-2.5-flash}
