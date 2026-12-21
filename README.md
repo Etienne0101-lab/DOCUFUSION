@@ -30,7 +30,7 @@ The Gemini API key is the GitHub repo secret **`DOCUFUSION_API`**. It is used:
 2. On the **deployed backend** — set the same name in your host's secret store
    (Render/Fly/Railway/VPS env). The backend reads `DOCUFUSION_API`
    (fallback `GEMINI_API_KEY`) and model `DOCUFUSION_MODEL`
-   (default `gemini-2.5-flash`).
+   (default `gemini-3.5-flash-lite`).
 
 It must never be committed, put in `web/`, or sent to the browser.
 

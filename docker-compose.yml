@@ -5,4 +5,4 @@ services:
     environment:
       # Pass through from your shell / host secret store; never hard-code here.
       DOCUFUSION_API: ${DOCUFUSION_API:-}
-      DOCUFUSION_MODEL: ${DOCUFUSION_MODEL:-gemini-2.5-flash}
+      DOCUFUSION_MODEL: ${DOCUFUSION_MODEL:-gemini-3.5-flash-lite}

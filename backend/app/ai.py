@@ -15,7 +15,7 @@ from collections import Counter
 import httpx
 
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_MODEL = os.environ.get("DOCUFUSION_MODEL", "gemini-2.5-flash")
+DEFAULT_MODEL = os.environ.get("DOCUFUSION_MODEL", "gemini-3.5-flash-lite")
 
 PROMPTS = {
     "summarize": "Summarize the following document faithfully and concisely. Keep names, numbers and dates exact.\n\n",

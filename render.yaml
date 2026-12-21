@@ -14,6 +14,6 @@ services:
       - key: DOCUFUSION_API
         sync: false
       - key: DOCUFUSION_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: DOCUFUSION_CORS
         value: https://etienne0101-lab.github.io
