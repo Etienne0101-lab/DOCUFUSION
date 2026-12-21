@@ -215,7 +215,8 @@ async def ocr_pdf(file: UploadFile = File(...), lang: str = Form("eng")):
     return download(out, f"{stem(file.filename)}-searchable.pdf")
 
 
-@app.post("/api/ai")
+@app.post("/api/assistant")
+@app.post("/api/ai")  # alias; some free-tier proxies intercept the exact /api/ai path
 async def ai_endpoint(request: Request):
     # Accept JSON or form data. Form posts are what the web app sends: some
     # free-tier proxies intercept JSON POSTs with a wake-up page.

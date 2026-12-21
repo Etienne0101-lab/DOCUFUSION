@@ -398,7 +398,7 @@ $("#ai-run").onclick = async () => {
     form.append("text", $("#ai-input").value);
     form.append("instruction", $("#ai-instruction").value);
     form.append("language", $("#ai-instruction").value);
-    const r = await backendFetch("/api/ai", { method: "POST", body: form });
+    const r = await backendFetch("/api/assistant", { method: "POST", body: form });
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || r.status);
     $("#ai-out").value = data.result; $("#ai-meta").textContent = "Engine: " + data.engine;
