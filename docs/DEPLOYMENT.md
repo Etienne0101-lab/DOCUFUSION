@@ -12,11 +12,15 @@ Settings tab.
 - **Docker anywhere:** `DOCUFUSION_API=<key> docker compose up --build`
   (image includes Tesseract; add `libreoffice` to the Dockerfile apt line if
   you need legacy office formats — it roughly triples image size).
-- **Render (chosen, free tier):** `render.yaml` blueprint in this repo —
-  New > Blueprint in the Render dashboard, pick this repo, enter
-  `DOCUFUSION_API` when prompted (stored as a secret env var). Free web
-  services sleep after inactivity, so the first request after idle takes
-  ~30-60s to wake. Then paste the service URL into the app's Settings.
+- **SnapDeploy (live, free tier, no card):**
+  https://docufusion-api-c8365.containers.snapdeploy.app — Docker deploy from
+  this repo, `DOCUFUSION_API` as a secret env var, CORS locked to the Pages
+  origin. Sleeps after ~15 min idle (100 container-hours/month); the web app
+  polls `/api/health` and retries through the wake-up page. Note: SnapDeploy's
+  proxy intercepts JSON POSTs while waking, so the web app sends AI requests
+  as form data (the API accepts both).
+- **Render:** `render.yaml` blueprint included, but Render card-gates even
+  free deploys ($1 authorization hold) as of 20 Dec 2026.
 - **Railway / Fly.io:** deploy this repo's Dockerfile, add env var
   `DOCUFUSION_API` from your secret store (same value as the GitHub repo
   secret), then paste the public URL into Settings.

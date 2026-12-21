@@ -5,7 +5,7 @@ organising, signing (visual stamp in v1) and exporting professional documents,
 with an AI intelligence layer powered by Google Gemini.
 
 **Live web app:** https://etienne0101-lab.github.io/DOCUFUSION/ (GitHub Pages, `web/`)
-**Backend API:** FastAPI + PyMuPDF (`backend/`) — deploy with the included Dockerfile.
+**Backend API:** https://docufusion-api-c8365.containers.snapdeploy.app (SnapDeploy free tier, Docker; sleeps after ~15 min idle, wakes in ~60–90 s) — FastAPI + PyMuPDF (`backend/`), deployable anywhere with the included Dockerfile.
 
 ## Why two layers?
 
@@ -17,8 +17,8 @@ never by a static web page (anything shipped to a browser is public). So:
 | `web/` static app | GitHub Pages / any static host, in-browser | PDF viewing, page ops, annotation, drawing, visual signature, watermark, page numbers, full rich-text Writer, DOCX open, HTML/TXT/MD export |
 | `backend/` FastAPI | Your server / container (Dockerfile included) | Genuine text replacement & redaction (underlying glyphs removed, not covered), AES-256 encryption, format conversion, OCR (Tesseract), Gemini AI via `DOCUFUSION_API` |
 
-The web app talks to the backend URL set in **Settings** (default
-`http://localhost:8000`). Without a backend it still works for everything
+The web app talks to the backend URL set in **Settings** (default: the
+SnapDeploy service above). Without a backend it still works for everything
 in-browser, and AI summarize/outline fall back to a local extractive engine.
 
 ## AI key (`DOCUFUSION_API`)

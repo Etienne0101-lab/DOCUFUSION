@@ -9,7 +9,8 @@ $$("#tabs button").forEach(b => b.onclick = () => {
   $$("#tabs button").forEach(x => x.classList.toggle("active", x === b));
   $$(".tab").forEach(t => t.classList.toggle("active", t.id === "tab-" + b.dataset.tab));
 });
-const backend = () => (localStorage.getItem("docufusion-backend") || "http://localhost:8000").replace(/\/$/, "");
+const DEFAULT_BACKEND = "https://docufusion-api-c8365.containers.snapdeploy.app";
+const backend = () => (localStorage.getItem("docufusion-backend") || DEFAULT_BACKEND).replace(/\/$/, "");
 $("#backend-url").value = backend();
 async function checkBackend() {
   try {
@@ -32,8 +33,25 @@ function download(bytes, name, type = "application/pdf") {
   a.href = URL.createObjectURL(new Blob([bytes], { type }));
   a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+async function backendFetch(path, options = {}) {
+  // Free-tier containers sleep; the host may answer with a wake-up HTML page.
+  // Poll health until the app itself responds, then retry the real request.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const r = await fetch(backend() + path, options);
+    const type = r.headers.get("content-type") || "";
+    if (!type.includes("text/html")) return r;
+    const peek = await r.clone().text().catch(() => "");
+    if (!/waking up/i.test(peek)) return r;
+    for (let i = 0; i < 18; i++) {
+      await new Promise(res => setTimeout(res, 5000));
+      try { const h = await fetch(backend() + "/api/health");
+            if ((h.headers.get("content-type") || "").includes("json")) break; } catch {}
+    }
+  }
+  return fetch(backend() + path, options);
+}
 async function backendFile(path, form, outName) {
-  const r = await fetch(backend() + path, { method: "POST", body: form });
+  const r = await backendFetch(path, { method: "POST", body: form });
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || ("HTTP " + r.status));
   const blob = await r.blob();
   download(await blob.arrayBuffer(), outName, blob.type);
@@ -343,7 +361,7 @@ $("#ocr-go").onclick = async () => {
   if (!ocrFile) return alert("Choose an image first (PDFs: use searchable-PDF).");
   const form = new FormData(); form.append("file", ocrFile); form.append("lang", $("#ocr-lang").value);
   try {
-    const r = await fetch(backend() + "/api/ocr", { method: "POST", body: form });
+    const r = await backendFetch("/api/ocr", { method: "POST", body: form });
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || r.status);
     $("#ocr-out").value = data.text;
@@ -375,9 +393,12 @@ $("#ai-from-pdf").onclick = async () => {
 $("#ai-run").onclick = async () => {
   $("#ai-meta").textContent = "Working…";
   try {
-    const r = await fetch(backend() + "/api/ai", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: $("#ai-action").value, text: $("#ai-input").value,
-                             instruction: $("#ai-instruction").value, language: $("#ai-instruction").value }) });
+    const form = new FormData();
+    form.append("action", $("#ai-action").value);
+    form.append("text", $("#ai-input").value);
+    form.append("instruction", $("#ai-instruction").value);
+    form.append("language", $("#ai-instruction").value);
+    const r = await backendFetch("/api/ai", { method: "POST", body: form });
     const data = await r.json();
     if (!r.ok) throw new Error(data.detail || r.status);
     $("#ai-out").value = data.result; $("#ai-meta").textContent = "Engine: " + data.engine;

@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import os
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 
@@ -216,7 +216,13 @@ async def ocr_pdf(file: UploadFile = File(...), lang: str = Form("eng")):
 
 
 @app.post("/api/ai")
-async def ai_endpoint(payload: dict):
+async def ai_endpoint(request: Request):
+    # Accept JSON or form data. Form posts are what the web app sends: some
+    # free-tier proxies intercept JSON POSTs with a wake-up page.
+    if "application/json" in request.headers.get("content-type", ""):
+        payload = await request.json()
+    else:
+        payload = dict(await request.form())
     text = (payload.get("text") or "")[:200_000]
     if not text.strip() and payload.get("action") != "draft":
         raise HTTPException(400, "Provide document text (or action=draft with an instruction)")
