@@ -33,7 +33,8 @@ PROMPTS = {
 
 
 def api_key() -> str | None:
-    return os.environ.get("DOCUFUSION_API") or os.environ.get("GEMINI_API_KEY") or None
+    raw = os.environ.get("DOCUFUSION_API") or os.environ.get("GEMINI_API_KEY") or ""
+    return raw.strip().strip("\"'") or None
 
 
 def ai_configured() -> bool:

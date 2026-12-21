@@ -231,7 +231,8 @@ async def ai_endpoint(request: Request):
         return await ai.run_action(payload.get("action", "summarize"), text,
                                    payload.get("instruction", ""), payload.get("language", ""))
     except RuntimeError as e:
-        raise HTTPException(503, str(e))
+        # 502, not 503: some free-tier proxies replace 503 bodies with a wake-up page.
+        raise HTTPException(502, str(e))
 
 
 @app.post("/api/ai/command")
